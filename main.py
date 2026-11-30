@@ -38,7 +38,7 @@ over-proofing tip was also renamed to name the test: "Poke test".
 
 Offline and self-contained: no network calls, no outside input, no
 randomness. The program checks its own output the way the sealed
-scorer does (UTF-8, 1-1000 characters, not only whitespace) before
+scorer does (UTF-8 bytes, 1-1000, not only whitespace) before
 writing the file, then reads the file back and refuses to report
 success unless the bytes on disk are exactly the chosen entry.
 """
@@ -97,7 +97,12 @@ def choose(entries):
 def valid(text):
     if text != text.strip():
         return False
-    if len(text) < 1 or len(text) > 1000:
+    # The sealed scorer measures the entry in UTF-8 bytes, not
+    # characters: "35°C" is 4 characters but 5 bytes. Count bytes so
+    # a recipe full of degree signs cannot slip past this check and
+    # then fail the scorer.
+    size = len(text.encode("utf-8"))
+    if size < 1 or size > 1000:
         return False
     return text.strip() != ""
 
